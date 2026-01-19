@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Navbar } from "@/components/ui/navbar";
 import { InmueblesService } from "@/services/inmuebles.service";
+import { AgentesService } from "@/services/angentes.service";
 import { 
   IconMapPin, 
   IconCalendarEvent, 
@@ -26,6 +27,12 @@ export default async function DetalleInmueblePage({ params }: Props) {
   // Si no existe, mostramos 404
   if (!inmueble) {
     notFound();
+  }
+
+  // Buscar agente si existe
+  let agente = null;
+  if(inmueble.field_agente_responsable){
+      agente = await AgentesService.getByNombre(inmueble.field_agente_responsable);
   }
 
   const formatMoney = (amount: string) => {
@@ -139,10 +146,15 @@ export default async function DetalleInmueblePage({ params }: Props) {
                         </div>
                     </div>
 
-                    <button className="w-full py-4 rounded-xl bg-green-600 text-white font-bold text-lg hover:bg-green-700 transition-all shadow-lg shadow-green-200 flex items-center justify-center gap-2 mb-4">
+                    <Link 
+                        href={`https://wa.me/${agente?.field_telefono?.replace(/\D/g,'') || '593999999999'}?text=Hola, estoy interesado en ${inmueble.title}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full py-4 rounded-xl bg-green-600 text-white font-bold text-lg hover:bg-green-700 transition-all shadow-lg shadow-green-200 flex items-center justify-center gap-2 mb-4"
+                    >
                         <IconBrandWhatsapp className="w-6 h-6" />
                         Contactar ahora
-                    </button>
+                    </Link>
                     
                     <p className="text-xs text-center text-slate-400">
                         Respuesta promedio: menos de 1 hora.
